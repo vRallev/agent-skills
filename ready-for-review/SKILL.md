@@ -1,11 +1,11 @@
 ---
 name: ready-for-review
-description: Prepare the current pull request as one commit for review. Rebase, squash, update the commit message, and force-push safely. Restack affected descendants. Match the PR title and description to the final commit. Resolve all review conversations and preserve the PR's draft status. Use when the user invokes ready-for-review or asks to finalize a pull request into a single review-ready commit.
+description: Prepare the current pull request as one commit for review. Rebase, squash, update the commit message, and force-push safely. Restack affected descendants. Match the PR title and description to the final commit. Resolve inline threads and hide top-level Ralf-AI comments. Preserve the PR's draft status. Use when the user invokes ready-for-review or asks to finalize a pull request into a single review-ready commit.
 ---
 
 # Ready for Review
 
-Prepare the current feature branch and its PR for review. Invoking this skill authorizes rewriting the current PR branch, rebasing and publishing affected descendants within the user's branch and push limits, updating the current PR's title and description, and resolving its review conversations.
+Invoking this skill authorizes rewriting the current PR branch, rebasing and publishing affected descendants within the user's branch and push limits, updating the current PR's title and description, resolving its inline threads, and hiding its top-level Ralf-AI comments.
 
 ## Workflow
 
@@ -40,14 +40,17 @@ git push --force-with-lease origin HEAD:<current-branch>
    - Set the PR description to the final commit body (`git log -1 --format=%b`). Copy it verbatim. Preserve Markdown and intentional newlines. Do not keep the old description or write a separate summary.
    - Pass the exact text through structured GitHub connector arguments. If using `gh`, write the body to a temporary file. Pass it with `gh pr edit --body-file` to preserve newlines and prevent shell expansion.
 12. Fetch all PR review threads with a thread-aware GitHub connector tool. After the push, resolve every unresolved inline review conversation.
-   - Top-level PR comments have no resolvable conversation state.
+   - Fetch all pages of `PullRequest.comments` for the current PR. Skip already minimized comments.
+   - Hide each top-level comment whose Markdown `body` starts exactly with `**Ralf-AI:**`. Use GraphQL `minimizeComment` with the comment's node ID as `subjectId` and `OUTDATED` as `classifier`.
    - Post comments or replies only if the user asks. For every requested comment or review write, use `$github-comments`.
-13. Read back the PR metadata and threads. Verify all of these:
+13. Read back the PR metadata, threads, and top-level comments. Verify all of these:
    - The PR head SHA matches the final local commit.
    - The PR title matches the commit subject.
    - The PR description matches the commit body, ignoring only trailing newlines.
    - The PR's draft status is unchanged.
-14. Report the final commit SHA, push status, verified match between PR text and commit text, number of resolved conversations, and unchanged draft status. If you drafted text without confirmed author review, identify that review as remaining work.
+   - All inline threads are resolved.
+   - Each matching top-level comment has `isMinimized: true`.
+14. Report the final commit SHA, push status, verified match between PR text and commit text, and unchanged draft status. Report separate counts of threads resolved and comments hidden in this run. If you drafted text without confirmed author review, identify that review as remaining work.
 
 ## Safety
 
@@ -55,5 +58,5 @@ git push --force-with-lease origin HEAD:<current-branch>
 - Use `--force-with-lease`, never an unconditional force push.
 - Before the rebase and squash, require a clean working tree to preserve local work.
 - Preserve the PR's draft status. Never mark a draft PR ready for review.
-- A successful push alone does not complete this workflow. If the PR text update or read-back verification fails, report the pushed commit and remaining PR-text blocker. Do not claim completion.
+- If the PR text update, comment cleanup, or verification fails, report the pushed commit and the blocker. Do not claim completion.
 - If the branch has no open PR, conflicts are ambiguous, or the current PR's remote head changed unexpectedly, stop. Do not guess.
