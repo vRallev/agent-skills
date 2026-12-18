@@ -5,7 +5,9 @@ description: Prepare the current pull request as one commit for review. Rebase, 
 
 # Ready for Review
 
-Invoking this skill authorizes rewriting the current PR branch, rebasing and publishing affected descendants within the user's branch and push limits, updating the current PR's title and description, resolving its inline threads, and hiding its top-level Ralf-AI comments.
+When the user invokes this skill or asks to finalize the PR as one commit, rewrite the current PR branch. Rebase and publish affected descendants within the user's branch and push limits. Update the current PR's title and description, resolve its inline threads, and hide its top-level Ralf-AI comments.
+
+Rewrite approval applies only to this run. Put later changes in new commits unless the user explicitly requests another rewrite.
 
 ## Workflow
 

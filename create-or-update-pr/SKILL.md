@@ -12,8 +12,10 @@ IMPORTANT: Push and open PRs or deltas as fast as possible. Defer local checks a
 ## Workflow
 
 1. Confirm the repository, branch, upstream, and working-tree state with `git status --short --branch --untracked-files=all`.
-2. Check for an open PR for the current branch. If one exists, check whether it belongs to a stack. Read its title and body to retain applicable author-provided intent and invariants.
-3. Confirm whether the branch is pushed. If pushing requires a remote choice or a rewrite of the current branch's published history, ask before pushing. If the push changes a branch in an existing stack, follow [PR Stacks](#pr-stacks). Otherwise, push the branch if needed.
+2. Check for an open PR for the current branch. If one exists, check its draft status and stack membership. Read its title and body to retain applicable author-provided intent and invariants.
+3. Push the branch if needed. If you must choose a remote, ask first. For an existing stack, follow [PR Stacks](#pr-stacks).
+   - Before each push, including fixes, fetch the remote heads you will update. For each published branch, verify a fast-forward with `git merge-base --is-ancestor <remote-head> <new-head>`.
+   - For a non-fast-forward update, stop if the remote head differs from the SHA recorded before the rewrite. Require explicit user approval for this rewrite unless it is a required descendant rebase. For that rebase, verify with `git range-diff` that follow-up changes are separate commits.
 4. Determine the PR base branch from the existing PR, the user request, or the repository default branch.
 5. Inspect the commit range from the base branch to `HEAD`, including each commit subject, body, and patch. Use the conversation and relevant code to understand the intended behavior and constraints.
 6. Build the PR title and body from the commits and author context using the rules below.

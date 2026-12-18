@@ -9,7 +9,9 @@ Commit the current local changes with a clear message.
 
 ## Workflow
 
-1. Confirm the repository, branch, and working tree with `git status --short --untracked-files=all`.
+1. Confirm the repository, branch, and working tree with `git status --short --branch --untracked-files=all`.
+   - For a published branch, check the open PR's `isDraft` flag. If the PR is ready for review or its state is unknown, append a new commit unless the user explicitly requests a rewrite for this operation.
+   - For a stacked PR, finish any required rebase onto its updated parent before adding follow-up changes.
 2. Inspect staged changes with `git diff --cached --stat` and `git diff --cached`.
 3. Inspect unstaged changes with `git diff --stat` and `git diff`.
 4. Inspect relevant untracked files before staging them. Include source and documentation files that belong to the change. Do not add ignored files, secrets, credentials, build output, or unrelated artifacts.

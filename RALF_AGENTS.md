@@ -8,9 +8,13 @@ When writing Kotlin, the personal `kotlin-conventions` skill takes precedence ov
 
 Whenever posting or editing a GitHub issue comment, pull-request comment, review body, inline review comment, or reply, use the personal `github-comments` skill. This includes new findings, not only responses to existing comments.
 
+# Published PR history
+
+Once a PR is ready for review, put follow-up changes in new commits. Do not amend or squash published commits unless I explicitly request it for this operation. Previous approval does not carry forward.
+
 # PR stacks
 
-When a change moves the head of a PR in an existing stack, rebase affected descendants onto their updated parents from base to tip. Preserve each PR's base branch and intended changes. Verify that each rebased branch contains its parent's current head. Respect branch and push limits. Report any descendants that still need a rebase.
+When a PR head changes, rebase affected descendants onto their updated parents from base to tip. Replay only the descendant's existing commits. Append follow-up commits after the rebase. Preserve each PR's base branch and intended changes. Verify that each rebased branch contains its parent's current head. Respect branch and push limits. Report any descendants that still need a rebase.
 
 # Documentation style
 
